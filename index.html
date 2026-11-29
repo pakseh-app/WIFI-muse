@@ -1,0 +1,1454 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>Pembayaran Wifi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#dceeff;
+    --bg2:#fff7d6;
+    --surface:#eef6ff;
+    --surface2:#ffffff;
+    --ink:#17324f;
+    --muted:#5b7290;
+    --blue:#0284c7;
+    --blue-dark:#0369a1;
+    --green:#16a34a;
+    --green-dark:#15803d;
+    --amber:#d97706;
+    --rose:#e11d48;
+    --violet:#7c3aed;
+    --shadow-dark:rgba(120,160,205,.55);
+    --shadow-light:#ffffff;
+    --radius:20px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html{overflow-x:hidden;}
+  body{
+    margin:0;
+    font-family:"Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(600px 300px at 110% -60px, #fde68a 0%, rgba(253,230,138,0) 60%),
+      radial-gradient(520px 320px at -120px 180px, #a5f3fc 0%, rgba(165,243,252,0) 60%),
+      linear-gradient(180deg, var(--bg) 0%, #eaf6ff 45%, var(--bg2) 130%);
+    min-height:100dvh;
+    overflow-x:hidden;
+  }
+  button, input, select{font:inherit;}
+  button{min-height:2.75rem; cursor:pointer;}
+  :focus-visible{outline:3px solid #f59e0b; outline-offset:2px;}
+
+  /* ===== Efek timbul (neumorphism cerah) ===== */
+  .timbul{
+    background:linear-gradient(145deg, #ffffff, var(--surface));
+    border-radius:var(--radius);
+    box-shadow: 7px 7px 16px var(--shadow-dark), -7px -7px 16px var(--shadow-light), inset 0 1px 0 #fff;
+    border:1px solid rgba(255,255,255,.7);
+  }
+  .timbul-dalam{
+    background:#e3f0fd;
+    border-radius:14px;
+    box-shadow: inset 5px 5px 10px rgba(120,160,205,.45), inset -5px -5px 10px #ffffff;
+  }
+  .btn-timbul{
+    border:none; border-radius:14px; font-weight:700;
+    background:linear-gradient(145deg,#ffffff,#e6f2ff);
+    color:var(--blue-dark);
+    box-shadow: 5px 5px 12px var(--shadow-dark), -5px -5px 12px var(--shadow-light);
+    padding:.6rem .9rem;
+    transition:transform .08s ease, box-shadow .08s ease;
+  }
+  .btn-timbul:active{transform:translateY(1px); box-shadow: inset 4px 4px 9px rgba(120,160,205,.5), inset -4px -4px 9px #ffffff;}
+  .btn-biru{background:linear-gradient(145deg,#38bdf8,#0284c7); color:#fff; box-shadow:5px 5px 12px rgba(2,132,199,.45), -5px -5px 12px var(--shadow-light);}
+  .btn-hijau{background:linear-gradient(145deg,#4ade80,#16a34a); color:#fff; box-shadow:5px 5px 12px rgba(22,163,74,.4), -5px -5px 12px var(--shadow-light);}
+  .btn-merah{background:linear-gradient(145deg,#fb7185,#e11d48); color:#fff; box-shadow:5px 5px 12px rgba(225,29,72,.35), -5px -5px 12px var(--shadow-light);}
+  .btn-kuning{background:linear-gradient(145deg,#fbbf24,#f59e0b); color:#451a03; box-shadow:5px 5px 12px rgba(245,158,11,.4), -5px -5px 12px var(--shadow-light);}
+  .btn-timbul:disabled{opacity:.45; cursor:not-allowed; box-shadow:none;}
+
+  .bungkus{max-width:46rem; margin:0 auto; padding:1rem .9rem 7.5rem; width:100%;}
+
+  /* ===== Kepala ===== */
+  .kepala{padding:1.15rem 1.1rem 1rem; margin-bottom:1rem; position:relative; overflow:hidden;}
+  .kepala::after{content:""; position:absolute; right:-34px; top:-34px; width:120px; height:120px; border-radius:50%;
+    background:radial-gradient(circle at 35% 35%, #fef08a, #f59e0b); box-shadow: inset -6px -6px 14px rgba(180,83,9,.35), 4px 4px 10px rgba(120,160,205,.4);}
+  .kepala h1{margin:0 2.6rem .25rem 0; font-size:1.45rem; font-weight:800; letter-spacing:-.01em;}
+  .kepala p{margin:0 2.6rem .9rem 0; color:var(--muted); font-size:.9rem; line-height:1.5;}
+  .baris-bulan{display:flex; flex-wrap:wrap; gap:.6rem; align-items:stretch; position:relative; z-index:1;}
+  .pilih-bulan{flex:1 1 10.5rem; display:flex; align-items:center; gap:.55rem; padding:.45rem .7rem;}
+  .pilih-bulan label{font-size:.78rem; font-weight:700; color:var(--muted); white-space:nowrap;}
+  .pilih-bulan input{border:none; background:transparent; font-weight:800; color:var(--ink); width:100%; min-width:0; padding:.35rem 0;}
+  .lencana{display:inline-flex; align-items:center; gap:.35rem; font-size:.78rem; font-weight:800; padding:.55rem .8rem; border-radius:999px;}
+  .lencana-terbuka{background:#dcfce7; color:var(--green-dark); box-shadow: inset 3px 3px 7px rgba(22,163,74,.25), inset -3px -3px 7px #ffffff;}
+  .lencana-terkunci{background:#ffe4e6; color:#be123c; box-shadow: inset 3px 3px 7px rgba(225,29,72,.22), inset -3px -3px 7px #ffffff;}
+
+  /* ===== Kartu ringkasan ===== */
+  .grid-ringkasan{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:.85rem; margin-bottom:1rem;}
+  .kartu-stat{padding:1rem .95rem .9rem; min-width:0;}
+  .kartu-stat .label{font-size:.76rem; font-weight:700; color:var(--muted); display:flex; align-items:center; gap:.4rem; margin-bottom:.3rem;}
+  .kartu-stat .nilai{font-size:1.22rem; font-weight:800; line-height:1.2; word-break:break-word;}
+  .kartu-stat .sub{font-size:.78rem; color:var(--muted); margin-top:.25rem; line-height:1.45;}
+  .titik{width:.6rem; height:.6rem; border-radius:50%; flex:none; box-shadow: inset -1px -2px 3px rgba(0,0,0,.25), 1px 1px 2px #fff;}
+  .titik-biru{background:#38bdf8;} .titik-hijau{background:#4ade80;} .titik-kuning{background:#fbbf24;} .titik-ungu{background:#a78bfa;}
+  .kartu-lebar{grid-column:1 / -1;}
+  .progres-luar{height:1.05rem; border-radius:999px; margin-top:.55rem; overflow:hidden;}
+  .progres-dalam{height:100%; width:0%; border-radius:999px; background:linear-gradient(90deg,#4ade80,#22d3ee); box-shadow: inset 0 -3px 5px rgba(0,0,0,.18), inset 0 2px 3px rgba(255,255,255,.6); transition:width .4s ease;}
+  @media (prefers-reduced-motion: reduce){ .progres-dalam{transition:none;} }
+  .input-uang{display:flex; align-items:center; gap:.3rem; margin-top:.35rem; padding:.3rem .6rem;}
+  .input-uang span{font-weight:800; color:var(--muted); font-size:.9rem;}
+  .input-uang input{border:none; background:transparent; width:100%; min-width:0; font-weight:800; font-size:1.05rem; color:var(--ink); padding:.3rem 0;}
+  .input-uang input:disabled{color:var(--muted);}
+
+  /* ===== Bagian ===== */
+  .bagian{padding:1.05rem 1rem; margin-bottom:1rem;}
+  .bagian h2{margin:0 0 .2rem; font-size:1.08rem; font-weight:800;}
+  .bagian .ket{margin:0 0 .85rem; color:var(--muted); font-size:.86rem; line-height:1.5;}
+  .baris-aksi{display:flex; flex-wrap:wrap; gap:.6rem;}
+  .baris-aksi > *{flex:1 1 9.5rem;}
+
+  /* Cari & saring */
+  .cari{display:flex; align-items:center; gap:.5rem; padding:.35rem .75rem; margin-bottom:.7rem;}
+  .cari input{border:none; background:transparent; width:100%; min-width:0; padding:.5rem 0; font-size:1rem; color:var(--ink);}
+  .cari input::placeholder{color:#8aa3bd;}
+  .saring{display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:.85rem;}
+  .chip{border:none; border-radius:999px; padding:.5rem .95rem; font-weight:700; font-size:.88rem; min-height:2.5rem;
+    background:linear-gradient(145deg,#ffffff,#e6f2ff); color:var(--muted);
+    box-shadow: 4px 4px 9px var(--shadow-dark), -4px -4px 9px var(--shadow-light);}
+  .chip.aktif{background:linear-gradient(145deg,#38bdf8,#0284c7); color:#fff; box-shadow: inset 3px 3px 8px rgba(3,105,161,.55), inset -3px -3px 8px rgba(255,255,255,.35);}
+  .chip .hitung{display:inline-block; min-width:1.35rem; padding:.05rem .3rem; margin-left:.3rem; border-radius:999px; background:rgba(255,255,255,.85); color:var(--blue-dark); font-size:.78rem; font-weight:800; text-align:center;}
+  .chip.aktif .hitung{background:#fff;}
+
+  /* Daftar pelanggan */
+  .daftar{display:flex; flex-direction:column; gap:.75rem;}
+  .item{padding:.85rem .9rem; display:flex; flex-direction:column; gap:.6rem;}
+  .item-atas{display:flex; align-items:flex-start; gap:.7rem;}
+  .nomor-urut{flex:none; width:2rem; height:2rem; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:.85rem; color:var(--blue-dark); background:#e3f0fd;
+    box-shadow: inset 3px 3px 6px rgba(120,160,205,.45), inset -3px -3px 6px #ffffff; margin-top:.35rem;}
+  .avatar{flex:none; width:2.7rem; height:2.7rem; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:1.05rem; color:#fff; background:linear-gradient(145deg,#38bdf8,#2563eb);
+    box-shadow: 3px 3px 8px var(--shadow-dark), inset 0 -3px 6px rgba(0,0,0,.2), inset 0 2px 3px rgba(255,255,255,.5);}
+  .pin-input{letter-spacing:.35em; text-align:center; font-size:1.35rem !important; font-weight:800;}
+  .item-info{flex:1 1 auto; min-width:0;}
+  .item-nama{font-weight:800; font-size:1rem; line-height:1.3; word-break:break-word;}
+  .item-meta{color:var(--muted); font-size:.83rem; line-height:1.45; word-break:break-word;}
+  .status{flex:none; font-size:.74rem; font-weight:800; padding:.35rem .65rem; border-radius:999px;}
+  .status-lunas{background:#dcfce7; color:var(--green-dark); box-shadow: inset 2px 2px 5px rgba(22,163,74,.25), inset -2px -2px 5px #fff;}
+  .status-belum{background:#fef3c7; color:#b45309; box-shadow: inset 2px 2px 5px rgba(217,119,6,.25), inset -2px -2px 5px #fff;}
+  .item-aksi{display:flex; flex-wrap:wrap; gap:.5rem;}
+  .item-aksi button{flex:1 1 6.8rem; padding:.5rem .6rem; font-size:.88rem; border-radius:12px;}
+  .btn-kecil{min-height:2.5rem;}
+  .kosong{padding:1.4rem 1rem; text-align:center; color:var(--muted); line-height:1.6; font-size:.92rem;}
+  .kosong strong{display:block; color:var(--ink); font-size:1rem; margin-bottom:.2rem;}
+
+  /* Formulir */
+  .form-grid{display:grid; grid-template-columns:minmax(0,1fr); gap:.7rem;}
+  @media (min-width:34rem){ .form-grid{grid-template-columns:repeat(2, minmax(0,1fr));} .form-lebar{grid-column:1 / -1;} }
+  .medan label{display:block; font-size:.8rem; font-weight:700; color:var(--muted); margin-bottom:.35rem;}
+  .medan .timbul-dalam{padding:.25rem .7rem; display:flex; align-items:center;}
+  .medan input, .medan select{border:none; background:transparent; width:100%; min-width:0; padding:.55rem 0; color:var(--ink); font-size:1rem;}
+  .peringatan{display:none; margin-top:.7rem; padding:.65rem .8rem; border-radius:12px; background:#ffe4e6; color:#9f1239; font-size:.86rem; font-weight:600; line-height:1.5;}
+  .peringatan.tampil{display:block;}
+  .info-biru{display:none; margin-top:.7rem; padding:.65rem .8rem; border-radius:12px; background:#e0f2fe; color:#075985; font-size:.86rem; font-weight:600; line-height:1.5;}
+  .info-biru.tampil{display:block;}
+
+  /* Riwayat */
+  .riwayat{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:.5rem; max-height:15rem; overflow-y:auto;}
+  .riwayat li{padding:.55rem .75rem; font-size:.85rem; line-height:1.5; color:var(--ink); display:flex; gap:.55rem; align-items:flex-start;}
+  .riwayat time{flex:none; color:var(--muted); font-weight:700; font-size:.78rem; padding-top:.1rem;}
+
+  /* Laporan paket */
+  .tabel-paket{width:100%; border-collapse:collapse; font-size:.9rem;}
+  .tabel-paket th, .tabel-paket td{padding:.55rem .4rem; text-align:left; border-bottom:1px solid rgba(120,160,205,.3);}
+  .tabel-paket th{color:var(--muted); font-size:.78rem;}
+  .tabel-paket td.kanan, .tabel-paket th.kanan{text-align:right;}
+
+  /* ===== Mode publik vs Admin ===== */
+  body:not(.mode-admin) .hanya-admin{display:none !important;}
+  body.mode-admin .hanya-publik{display:none !important;}
+  .kepala-atas{display:flex; align-items:flex-start; gap:.7rem; position:relative; z-index:1;}
+  .logo-wifi{flex:none; width:3.1rem; height:3.1rem; border-radius:16px; display:flex; align-items:center; justify-content:center; margin-top:.1rem;
+    background:linear-gradient(145deg,#38bdf8,#0284c7); color:#fff;
+    box-shadow:5px 5px 12px rgba(2,132,199,.45), -5px -5px 12px var(--shadow-light), inset 0 2px 3px rgba(255,255,255,.5);}
+  .judul-kepala{flex:1 1 auto; min-width:0;}
+  .judul-kepala h1{margin-right:0;}
+  .judul-kepala p{margin-right:0;}
+  .btn-gembok{display:inline-flex; align-items:center; gap:.45rem; border-radius:999px; padding:.6rem .95rem; flex:none; margin-top:.1rem; font-size:.92rem;}
+  .btn-gembok.aktif-admin{background:linear-gradient(145deg,#38bdf8,#0284c7); color:#fff; box-shadow:5px 5px 12px rgba(2,132,199,.45), -5px -5px 12px var(--shadow-light);}
+  .pilih-bulan strong{font-weight:800; padding:.35rem 0; white-space:nowrap;}
+
+  /* Strip ringkasan untuk tampilan publik */
+  .strip-publik{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:.7rem; margin-bottom:1rem;}
+  .strip-item{padding:.8rem .5rem .7rem; text-align:center; min-width:0;}
+  .strip-item .n{font-size:1rem; font-weight:800; line-height:1.25; word-break:break-word;}
+  .strip-item .l{font-size:.72rem; font-weight:700; color:var(--muted); margin-top:.15rem;}
+
+  /* ===== Koneksi API ===== */
+  .panel-setup{border:2px dashed rgba(2,132,199,.45);}
+  .panel-setup ol{margin:.2rem 0 .9rem; padding-left:1.25rem; color:var(--muted); font-size:.88rem; line-height:1.65;}
+  .panel-setup ol strong{color:var(--ink);}
+  .input-url{font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:.82rem !important; word-break:break-all;}
+  .baris-koneksi{display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; margin-bottom:1rem;}
+  .status-koneksi{flex:1 1 12rem; display:flex; align-items:center; gap:.5rem; padding:.6rem .85rem; font-size:.84rem; font-weight:700; color:var(--muted); line-height:1.45;}
+  .titik-koneksi{flex:none; width:.65rem; height:.65rem; border-radius:50%; background:#f59e0b; box-shadow: inset -1px -2px 3px rgba(0,0,0,.25), 1px 1px 2px #fff;}
+  .titik-koneksi.hidup{background:#22c55e;}
+  .titik-koneksi.mati{background:#f43f5e;}
+  .btn-segar{flex:none; display:inline-flex; align-items:center; gap:.4rem; border-radius:999px; padding:.6rem .95rem; font-size:.88rem;}
+  .spin{display:inline-block; width:.95rem; height:.95rem; border-radius:50%; border:2.5px solid rgba(2,132,199,.25); border-top-color:var(--blue); animation:putar .8s linear infinite; vertical-align:-.15em;}
+  @keyframes putar{to{transform:rotate(360deg);}}
+  @media (prefers-reduced-motion: reduce){ .spin{animation:none;} }
+  .url-terhubung{font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:.76rem; word-break:break-all; color:var(--muted); background:#e3f0fd; border-radius:10px; padding:.5rem .65rem; margin:0 0 .8rem; box-shadow: inset 3px 3px 7px rgba(120,160,205,.4), inset -3px -3px 7px #ffffff;}
+
+  footer{text-align:center; padding:.5rem .5rem 0;}
+  .watermark{color:var(--muted); font-size:.85rem; font-weight:700; letter-spacing:.14em; text-transform:lowercase; opacity:.55; user-select:none;}
+
+  /* Tombol tambah melayang */
+  #fab-tambah{
+    position:fixed; right:1rem; bottom:1rem; z-index:20;
+    width:3.6rem; height:3.6rem; border-radius:50%; border:none;
+    background:linear-gradient(145deg,#4ade80,#16a34a); color:#fff; font-size:1.9rem; font-weight:800; line-height:1;
+    box-shadow: 6px 6px 16px rgba(22,101,52,.45), -4px -4px 12px rgba(255,255,255,.8), inset 0 2px 3px rgba(255,255,255,.5);
+  }
+  #fab-tambah:active{transform:scale(.94);}
+
+  /* Modal konfirmasi & toast */
+  .modal-latar{display:none; position:fixed; inset:0; z-index:40; background:rgba(23,50,79,.45); align-items:flex-end; justify-content:center; padding:0;}
+  .modal-latar.tampil{display:flex;}
+  .modal{background:linear-gradient(160deg,#ffffff,#eef6ff); width:100%; max-width:46rem; border-radius:22px 22px 0 0; padding:1.3rem 1.1rem calc(1.2rem + env(safe-area-inset-bottom)); box-shadow:0 -8px 30px rgba(23,50,79,.3);}
+  @media (min-width:34rem){ .modal-latar{align-items:center; padding:1rem;} .modal{border-radius:22px;} }
+  .modal h3{margin:0 0 .4rem; font-size:1.1rem;}
+  .modal p{margin:0 0 1.1rem; color:var(--muted); line-height:1.55; font-size:.93rem;}
+  .modal .baris-aksi > *{flex:1 1 8rem;}
+  #toast{position:fixed; left:50%; bottom:5.4rem; transform:translateX(-50%) translateY(1rem); z-index:50;
+    background:#17324f; color:#fff; font-weight:700; font-size:.9rem; padding:.7rem 1.1rem; border-radius:999px;
+    box-shadow:0 10px 24px rgba(23,50,79,.35); opacity:0; pointer-events:none; transition:opacity .25s ease, transform .25s ease; max-width:calc(100vw - 2rem); text-align:center;}
+  #toast.tampil{opacity:1; transform:translateX(-50%) translateY(0);}
+  .sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap;}
+</style>
+</head>
+<body>
+<div class="bungkus">
+
+  <!-- ===== Kepala & pilih bulan ===== -->
+  <header class="kepala timbul">
+    <div class="kepala-atas">
+      <div class="logo-wifi" role="img" aria-label="Logo Wifi">
+        <svg width="27" height="27" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.5 9a15 15 0 0 1 19 0" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5.5 12.5a10.5 10.5 0 0 1 13 0" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M8.6 16a6 6 0 0 1 6.8 0" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="19.4" r="1.7" fill="currentColor"/></svg>
+      </div>
+      <div class="judul-kepala">
+        <h1>Pembayaran Wifi</h1>
+        <p>Daftar nama pelanggan dan status pembayaran bulan ini. Data tersimpan di Google Sheets dan sinkron di semua perangkat.</p>
+      </div>
+      <button type="button" class="btn-timbul btn-gembok" id="btn-gembok" aria-label="Masuk ke Admin">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5" stroke="currentColor" stroke-width="2.2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="15.2" r="1.6" fill="currentColor"/></svg>
+        <span id="teks-gembok">Admin</span>
+      </button>
+    </div>
+    <div class="baris-bulan">
+      <div class="pilih-bulan timbul-dalam hanya-publik">
+        <label>Bulan</label>
+        <strong id="label-bulan-publik">November 2026</strong>
+      </div>
+      <div class="pilih-bulan timbul-dalam hanya-admin">
+        <label for="input-bulan">Bulan</label>
+        <input type="month" id="input-bulan" value="2026-11" />
+      </div>
+      <span class="lencana lencana-terbuka hanya-admin" id="lencana-kunci">● Bulan Terbuka</span>
+    </div>
+  </header>
+
+  <!-- ===== Status koneksi & tombol segarkan ===== -->
+  <div class="baris-koneksi">
+    <div class="status-koneksi timbul" role="status" aria-live="polite">
+      <span class="titik-koneksi" id="titik-koneksi"></span>
+      <span id="teks-koneksi">Menyiapkan koneksi…</span>
+    </div>
+    <button type="button" class="btn-timbul btn-segar" id="btn-segar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M20 3v4h-4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Segarkan
+    </button>
+  </div>
+
+  <!-- ===== Panel sambungkan API (tampil bila URL belum diisi, tanpa login) ===== -->
+  <section class="bagian timbul panel-setup" id="seksi-setup" aria-labelledby="judul-setup" style="display:none;">
+    <h2 id="judul-setup">🔌 Sambungkan ke Google Sheets</h2>
+    <p class="ket">Aplikasi ini membaca dan menyimpan data lewat API Google Apps Script yang terhubung ke Google Sheets. Tempel URL Web app (berakhiran <strong>/exec</strong>) hasil deploy Apps Script di kolom bawah, lalu ketuk <strong>Simpan &amp; Hubungkan</strong>.</p>
+    <ol>
+      <li>Buka proyek Apps Script backend Pembayaran Wifi.</li>
+      <li>Jalankan fungsi <strong>seedData</strong> sekali dari editor.</li>
+      <li><strong>Deploy &gt; New deployment &gt; Web app</strong> (Execute as: Me, Who has access: Anyone), lalu salin URL-nya.</li>
+      <li>Tempel URL itu di sini. URL tersimpan di perangkat ini saja; data pelanggan tetap di Google Sheets.</li>
+    </ol>
+    <form id="form-setup" novalidate>
+      <div class="medan">
+        <label for="input-api-url">URL API Apps Script (…/exec)</label>
+        <div class="timbul-dalam"><input id="input-api-url" class="input-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec" /></div>
+      </div>
+      <div class="peringatan" id="setup-error" role="alert"></div>
+      <div class="baris-aksi" style="margin-top:.9rem;">
+        <button type="submit" class="btn-timbul btn-biru" id="btn-hubungkan">Simpan &amp; Hubungkan</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ===== Ringkasan singkat untuk pengunjung ===== -->
+  <section class="strip-publik hanya-publik" aria-label="Ringkasan pembayaran">
+    <div class="strip-item timbul"><div class="n" id="pub-terkumpul">Rp0</div><div class="l">Terkumpul</div></div>
+    <div class="strip-item timbul"><div class="n" id="pub-lunas">0</div><div class="l">Sudah Lunas</div></div>
+    <div class="strip-item timbul"><div class="n" id="pub-belum">0</div><div class="l">Belum Bayar</div></div>
+  </section>
+
+  <!-- ===== Daftar tagihan ===== -->
+  <section class="bagian timbul" aria-labelledby="judul-daftar">
+    <h2 id="judul-daftar">Nama Pelanggan &amp; Status Pembayaran</h2>
+    <p class="ket" id="ket-daftar">0 pelanggan · 0 lunas · 0 belum bayar</p>
+    <div class="cari timbul-dalam">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#5b7290" stroke-width="2.4"/><path d="M20 20l-3.8-3.8" stroke="#5b7290" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <input type="search" id="input-cari" placeholder="Cari nama pelanggan…" aria-label="Cari nama pelanggan" />
+    </div>
+    <div class="saring" role="group" aria-label="Saring status pembayaran">
+      <button type="button" class="chip aktif" data-saring="semua">Semua<span class="hitung" id="hitung-semua">0</span></button>
+      <button type="button" class="chip" data-saring="lunas">Lunas<span class="hitung" id="hitung-lunas">0</span></button>
+      <button type="button" class="chip" data-saring="belum">Belum<span class="hitung" id="hitung-belum">0</span></button>
+    </div>
+    <div class="daftar" id="daftar-pelanggan"></div>
+    <div class="kosong timbul-dalam" id="kotak-kosong" style="display:none;">
+      <strong>Belum ada pelanggan</strong>
+      <span id="teks-kosong">Belum ada data pelanggan untuk bulan ini.</span>
+    </div>
+  </section>
+
+  <!-- ===== Ringkasan uang ===== -->
+  <section class="grid-ringkasan hanya-admin" aria-label="Ringkasan uang">
+    <div class="kartu-stat timbul">
+      <div class="label"><span class="titik titik-biru"></span>Target Pemasukan</div>
+      <div class="input-uang timbul-dalam"><span>Rp</span><input id="input-target" type="number" inputmode="numeric" min="0" step="1000" value="1500000" aria-label="Target pemasukan dalam rupiah" /></div>
+      <div class="sub">Ketuk angka lalu keluar dari kolom untuk menyimpan ke Google Sheets.</div>
+    </div>
+    <div class="kartu-stat timbul">
+      <div class="label"><span class="titik titik-hijau"></span>Total Terkumpul</div>
+      <div class="nilai" id="stat-terkumpul">Rp0</div>
+      <div class="sub" id="stat-terkumpul-sub">dari 0 pelanggan lunas</div>
+    </div>
+    <div class="kartu-stat timbul">
+      <div class="label"><span class="titik titik-kuning"></span>Biaya Admin</div>
+      <div class="input-uang timbul-dalam"><span>Rp</span><input id="input-admin" type="number" inputmode="numeric" min="0" step="1000" value="100000" aria-label="Biaya admin dalam rupiah" /></div>
+      <div class="sub">Potongan operasional bulan ini, tersimpan di Google Sheets.</div>
+    </div>
+    <div class="kartu-stat timbul">
+      <div class="label"><span class="titik titik-ungu"></span>Setoran Bersih</div>
+      <div class="nilai" id="stat-bersih">Rp0</div>
+      <div class="sub">Terkumpul dikurangi biaya admin.</div>
+    </div>
+    <div class="kartu-stat timbul kartu-lebar">
+      <div class="label"><span class="titik titik-hijau"></span>Kemajuan Menuju Target</div>
+      <div class="nilai" id="stat-persen">0%</div>
+      <div class="progres-luar timbul-dalam" role="progressbar" aria-label="Kemajuan menuju target" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progres-bungkus">
+        <div class="progres-dalam" id="progres-isi"></div>
+      </div>
+      <div class="sub" id="stat-sisa">Belum ada pembayaran masuk.</div>
+    </div>
+  </section>
+
+  <!-- ===== Tambah / ubah pelanggan ===== -->
+  <section class="bagian timbul hanya-admin" aria-labelledby="judul-form" id="seksi-form">
+    <h2 id="judul-form">Tambah Pelanggan</h2>
+    <p class="ket">Nama, paket, dan tarif per bulan. Pelanggan baru otomatis berstatus belum bayar dan langsung tersimpan di Google Sheets.</p>
+    <form id="form-pelanggan" novalidate>
+      <input type="hidden" id="f-id" value="" />
+      <div class="form-grid">
+        <div class="medan form-lebar">
+          <label for="f-nama">Nama pelanggan</label>
+          <div class="timbul-dalam"><input id="f-nama" type="text" placeholder="Contoh: Pak Budi — RT 02" autocomplete="off" /></div>
+        </div>
+        <div class="medan">
+          <label for="f-paket">Paket</label>
+          <div class="timbul-dalam">
+            <select id="f-paket">
+              <option value="Reguler" selected>Reguler</option>
+              <option value="10 Mbps">10 Mbps</option>
+              <option value="20 Mbps">20 Mbps</option>
+              <option value="30 Mbps">30 Mbps</option>
+              <option value="50 Mbps">50 Mbps</option>
+            </select>
+          </div>
+        </div>
+        <div class="medan">
+          <label for="f-tarif">Tarif per bulan (Rp)</label>
+          <div class="timbul-dalam"><input id="f-tarif" type="number" inputmode="numeric" min="0" step="5000" value="100000" /></div>
+        </div>
+      </div>
+      <div class="peringatan" id="form-error" role="alert"></div>
+      <div class="baris-aksi" style="margin-top:.9rem;">
+        <button type="submit" class="btn-timbul btn-hijau" id="btn-simpan-form">+ Tambah Pelanggan</button>
+        <button type="button" class="btn-timbul" id="btn-batal-edit" style="display:none;">Batal Ubah</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ===== Laporan per paket ===== -->
+  <section class="bagian timbul hanya-admin" aria-labelledby="judul-paket">
+    <h2 id="judul-paket">Laporan per Paket</h2>
+    <p class="ket">Ringkasan jumlah pelanggan dan uang terkumpul untuk tiap paket bulan ini, dari data Google Sheets.</p>
+    <div id="isi-paket"><p class="ket" style="margin:0;">Belum ada data.</p></div>
+  </section>
+
+  <!-- ===== Kelola bulan & data ===== -->
+  <section class="bagian timbul hanya-admin" aria-labelledby="judul-kelola">
+    <h2 id="judul-kelola">Kelola Bulan &amp; Data</h2>
+    <p class="ket">Kunci bulan agar status bayar tidak berubah lagi, reset untuk bulan baru, atau unduh rekap dan cadangan dari data live Google Sheets, atau impor cadangan kembali ke server.</p>
+    <div class="baris-aksi">
+      <button type="button" class="btn-timbul btn-kuning" id="btn-kunci">Kunci Bulan Ini</button>
+      <button type="button" class="btn-timbul" id="btn-reset">Reset Bulan (Semua Belum Bayar)</button>
+      <button type="button" class="btn-timbul btn-biru" id="btn-rekap">Unduh Rekap Teks</button>
+      <button type="button" class="btn-timbul" id="btn-salin">Salin Rekap</button>
+      <button type="button" class="btn-timbul" id="btn-backup">Unduh Cadangan (JSON)</button>
+      <button type="button" class="btn-timbul" id="btn-impor">Impor Cadangan</button>
+    </div>
+    <input type="file" id="input-impor" accept=".json,application/json" class="sr-only" aria-label="Pilih file cadangan JSON untuk diimpor" />
+    <div class="info-biru" id="impor-status" role="status" aria-live="polite"></div>
+    <div class="peringatan" id="impor-error" role="alert"></div>
+    <p class="ket" style="margin:.8rem 0 0;">Semua perubahan di atas langsung tersimpan di Google Sheets dan terlihat di semua perangkat. Cadangan JSON hanya salinan unduhan dari data live saat ini. Impor Cadangan membaca file JSON itu, lalu menambah atau memperbarui pelanggan satu per satu di Google Sheets lewat server (tambah/ubah pelanggan) — bukan sekadar disimpan di perangkat ini.</p>
+  </section>
+
+  <!-- ===== Keamanan / Ganti PIN ===== -->
+  <section class="bagian timbul hanya-admin" aria-labelledby="judul-pin">
+    <h2 id="judul-pin">🔐 Ganti PIN Admin</h2>
+    <p class="ket">PIN dipakai untuk masuk ke dashboard admin lewat tombol gembok. PIN dicek dan disimpan di server Apps Script — tidak ada PIN di kode halaman ini. PIN baru langsung berlaku di semua perangkat.</p>
+    <form id="form-ganti-pin" novalidate>
+      <div class="form-grid">
+        <div class="medan">
+          <label for="pin-lama">PIN lama</label>
+          <div class="timbul-dalam"><input id="pin-lama" class="pin-input" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" placeholder="••••" /></div>
+        </div>
+        <div class="medan">
+          <label for="pin-baru">PIN baru (4 angka)</label>
+          <div class="timbul-dalam"><input id="pin-baru" class="pin-input" type="password" inputmode="numeric" autocomplete="new-password" maxlength="4" placeholder="••••" /></div>
+        </div>
+        <div class="medan form-lebar">
+          <label for="pin-baru2">Ulangi PIN baru</label>
+          <div class="timbul-dalam"><input id="pin-baru2" class="pin-input" type="password" inputmode="numeric" autocomplete="new-password" maxlength="4" placeholder="••••" /></div>
+        </div>
+      </div>
+      <div class="peringatan" id="pin-error" role="alert"></div>
+      <div class="baris-aksi" style="margin-top:.9rem;">
+        <button type="submit" class="btn-timbul btn-biru">Simpan PIN Baru</button>
+      </div>
+      <p class="ket" style="margin:.7rem 0 0;">Jangan bagikan PIN ke pelanggan. Setelah PIN diganti, sesi admin di perangkat lain harus masuk ulang dengan PIN baru.</p>
+    </form>
+  </section>
+
+  <!-- ===== Koneksi API (admin) ===== -->
+  <section class="bagian timbul hanya-admin" aria-labelledby="judul-koneksi-admin">
+    <h2 id="judul-koneksi-admin">🔌 Koneksi Google Sheets</h2>
+    <p class="ket">URL API Apps Script yang sedang dipakai perangkat ini. Ganti bila backend di-deploy ulang dengan URL baru.</p>
+    <p class="url-terhubung" id="url-saat-ini">—</p>
+    <form id="form-ganti-url" novalidate>
+      <div class="medan">
+        <label for="input-api-url-admin">URL API baru (…/exec)</label>
+        <div class="timbul-dalam"><input id="input-api-url-admin" class="input-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec" /></div>
+      </div>
+      <div class="peringatan" id="url-error" role="alert"></div>
+      <div class="baris-aksi" style="margin-top:.9rem;">
+        <button type="submit" class="btn-timbul btn-biru">Pakai URL Baru</button>
+        <button type="button" class="btn-timbul btn-merah" id="btn-putus">Putuskan Koneksi</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ===== Riwayat ===== -->
+  <section class="bagian timbul hanya-admin" aria-labelledby="judul-riwayat">
+    <h2 id="judul-riwayat">Riwayat Aktivitas</h2>
+    <p class="ket">Catatan perubahan dari Google Sheets: siapa lunas, siapa ditambah, dan seterusnya.</p>
+    <ul class="riwayat" id="daftar-riwayat">
+      <li class="timbul-dalam">Belum ada aktivitas.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p class="watermark">powered by Pakseh</p>
+  </footer>
+</div>
+
+<button id="fab-tambah" class="hanya-admin" type="button" aria-label="Tambah pelanggan baru" title="Tambah pelanggan">+</button>
+
+<!-- Modal PIN Admin -->
+<div class="modal-latar" id="modal-pin-latar" role="dialog" aria-modal="true" aria-labelledby="modal-pin-judul">
+  <div class="modal">
+    <h3 id="modal-pin-judul">🔐 Masuk Admin</h3>
+    <p>Masukkan PIN admin untuk membuka dashboard. PIN dicek langsung di server Apps Script.</p>
+    <form id="form-pin-masuk" novalidate>
+      <div class="medan">
+        <label for="input-pin-masuk">PIN Admin</label>
+        <div class="timbul-dalam"><input id="input-pin-masuk" class="pin-input" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••" /></div>
+      </div>
+      <div class="peringatan" id="pin-masuk-error" role="alert"></div>
+      <div class="baris-aksi" style="margin-top:1rem;">
+        <button type="button" class="btn-timbul" id="modal-pin-batal">Batal</button>
+        <button type="submit" class="btn-timbul btn-biru" id="btn-pin-masuk">Masuk Admin</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal konfirmasi -->
+<div class="modal-latar" id="modal-latar" role="dialog" aria-modal="true" aria-labelledby="modal-judul">
+  <div class="modal">
+    <h3 id="modal-judul">Yakin?</h3>
+    <p id="modal-teks"></p>
+    <div class="baris-aksi">
+      <button type="button" class="btn-timbul" id="modal-batal">Batal</button>
+      <button type="button" class="btn-timbul btn-merah" id="modal-ya">Ya, Lanjutkan</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var NAMA_BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+
+  /* ================================================================
+     KONFIGURASI API — Google Apps Script (backend Google Sheets)
+     ----------------------------------------------------------------
+     Pemilik bisa menempel URL /exec lewat panel "Sambungkan ke
+     Google Sheets" di aplikasi (tersimpan di perangkat ini), ATAU
+     menulis URL-nya langsung di antara tanda kutip di bawah ini
+     sebelum file di-upload ke GitHub Pages supaya semua perangkat
+     langsung terhubung tanpa menempel URL satu per satu.
+     ================================================================ */
+  var API_URL_BAWAAN = '';
+
+  var KUNCI_URL = 'pembayaranWifiApiUrl';
+  function simpanAman(kunci, nilai) {
+    try { window.localStorage.setItem(kunci, nilai); } catch (e) { /* penyimpanan diblokir: URL hanya berlaku sesi ini */ }
+  }
+  function bacaAman(kunci) {
+    try { return window.localStorage.getItem(kunci) || ''; } catch (e) { return ''; }
+  }
+  function hapusAman(kunci) {
+    try { window.localStorage.removeItem(kunci); } catch (e) {}
+  }
+  var API_URL = (API_URL_BAWAAN || bacaAman(KUNCI_URL) || '').trim();
+
+  /* ---------- Transport JSONP (sesuai kontrak API Apps Script) ---------- */
+  function jsonp(params) {
+    return new Promise(function (resolve, reject) {
+      if (!API_URL) { reject(new Error('URL API belum diisi.')); return; }
+      var cb = 'cb_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
+      var s = document.createElement('script');
+      var timer = setTimeout(function () { cleanup(); reject(new Error('Timeout — server tidak menjawab dalam 20 detik.')); }, 20000);
+      function cleanup() {
+        clearTimeout(timer);
+        try { delete window[cb]; } catch (e) { window[cb] = undefined; }
+        if (s.parentNode) s.parentNode.removeChild(s);
+      }
+      window[cb] = function (data) { cleanup(); resolve(data); };
+      s.onerror = function () { cleanup(); reject(new Error('Gagal memuat backend. Periksa URL API dan koneksi internet.')); };
+      var qs = Object.keys(params).map(function (k) {
+        return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]);
+      }).join('&');
+      s.src = API_URL + (API_URL.indexOf('?') === -1 ? '?' : '&') + qs + '&callback=' + cb + '&_=' + Date.now();
+      document.head.appendChild(s);
+    });
+  }
+  function api(params) {
+    return jsonp(params).then(function (res) {
+      if (!res || res.ok !== true) throw new Error((res && res.error) || 'Jawaban server tidak dikenal.');
+      return res;
+    });
+  }
+
+  /* Data awal November 2026 — hanya pratinjau selama API belum terhubung.
+     Begitu URL API terisi, daftar ini diganti data live dari Google Sheets
+     (isi Sheet hasil seedData sama dengan daftar ini: 15 pelanggan). */
+  function dataPratinjau() {
+    var nama = ['Sukron','Bu Kadus','Indri','Tompel','Bastian','Wita','Umi','Edi','Alek','Susi','Wahyu','Triswadi','Ismah','Sodikin','Imam'];
+    return nama.map(function (n, i) {
+      return { id: i + 1, no: i + 1, nama: n, paket: 'Reguler', tarif: 100000, lunas: n !== 'Wahyu', tanggalBayar: '' };
+    });
+  }
+
+  var state = {
+    admin: false,
+    pinSesi: '',          // PIN hanya di memori selama sesi admin; tidak pernah disimpan/disimpan di kode
+    terhubung: false,
+    memuat: false,
+    bulan: '2026-11',
+    target: 1500000,
+    biayaAdmin: 100000,
+    terkunci: false,
+    saring: 'semua',
+    cari: '',
+    pelanggan: dataPratinjau(),
+    riwayat: []
+  };
+
+  var el = function (id) { return document.getElementById(id); };
+  var daftarEl = el('daftar-pelanggan');
+  var kosongEl = el('kotak-kosong');
+
+  function rp(n) {
+    n = Math.round(Number(n) || 0);
+    return 'Rp' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+  function labelBulan(v) {
+    var p = (v || '').split('-');
+    if (p.length !== 2) return v || '';
+    var b = NAMA_BULAN[parseInt(p[1], 10) - 1];
+    return (b ? b : p[1]) + ' ' + p[0];
+  }
+  function jamSekarang() {
+    var d = new Date();
+    return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  }
+  function tanggalHariIni() {
+    var d = new Date();
+    return d.getDate() + ' ' + NAMA_BULAN[d.getMonth()] + ' ' + d.getFullYear();
+  }
+  var timerToast = null;
+  function toast(pesan) {
+    var t = el('toast');
+    t.textContent = pesan;
+    t.classList.add('tampil');
+    if (timerToast) clearTimeout(timerToast);
+    timerToast = setTimeout(function () { t.classList.remove('tampil'); }, 2800);
+  }
+  function inisial(nama) {
+    var kata = (nama || '?').trim().split(/\s+/);
+    var s = kata[0].charAt(0);
+    if (kata.length > 1) s += kata[kata.length - 1].charAt(0);
+    return s.toUpperCase();
+  }
+  var WARNA_AVATAR = [
+    'linear-gradient(145deg,#38bdf8,#2563eb)',
+    'linear-gradient(145deg,#4ade80,#059669)',
+    'linear-gradient(145deg,#fbbf24,#ea580c)',
+    'linear-gradient(145deg,#f472b6,#db2777)',
+    'linear-gradient(145deg,#a78bfa,#7c3aed)',
+    'linear-gradient(145deg,#2dd4bf,#0d9488)'
+  ];
+
+  /* ---------- Status koneksi ---------- */
+  function setStatusKoneksi(mode, teks) {
+    var titik = el('titik-koneksi');
+    titik.className = 'titik-koneksi' + (mode === 'hidup' ? ' hidup' : (mode === 'mati' ? ' mati' : ''));
+    el('teks-koneksi').innerHTML = '';
+    if (mode === 'memuat') {
+      var sp = document.createElement('span');
+      sp.className = 'spin';
+      sp.setAttribute('aria-hidden', 'true');
+      el('teks-koneksi').appendChild(sp);
+      el('teks-koneksi').appendChild(document.createTextNode(' ' + teks));
+    } else {
+      el('teks-koneksi').textContent = teks;
+    }
+  }
+  function renderKoneksi() {
+    el('seksi-setup').style.display = API_URL ? 'none' : '';
+    el('url-saat-ini').textContent = API_URL || 'Belum terhubung — isi URL API lewat panel di halaman utama.';
+    if (!API_URL) {
+      setStatusKoneksi('mati', 'Belum terhubung ke Google Sheets — isi URL API di panel bawah untuk melihat data live.');
+    }
+  }
+
+  /* ---------- Terapkan data dari server ---------- */
+  function terapkanData(res) {
+    state.bulan = res.bulan || state.bulan;
+    state.target = Number(res.target) || 0;
+    state.biayaAdmin = Number(res.biayaAdmin) || 0;
+    state.terkunci = !!res.bulanTerkunci;
+    state.pelanggan = (res.pelanggan || []).map(function (p) {
+      return {
+        id: Number(p.id), no: Number(p.no) || 0, nama: String(p.nama || ''),
+        paket: String(p.paket || 'Reguler'), tarif: Number(p.tarif) || 0,
+        lunas: !!p.lunas, tanggalBayar: String(p.tanggalBayar || '')
+      };
+    });
+    el('input-bulan').value = state.bulan;
+    el('input-target').value = state.target;
+    el('input-admin').value = state.biayaAdmin;
+    el('input-target').disabled = state.terkunci;
+    el('input-admin').disabled = state.terkunci;
+    state.terhubung = true;
+    renderSemua();
+  }
+
+  function muatData(bulan) {
+    if (!API_URL) { renderKoneksi(); renderSemua(); return Promise.resolve(false); }
+    state.memuat = true;
+    setStatusKoneksi('memuat', 'Memuat data dari Google Sheets…');
+    var params = { action: 'getData' };
+    if (bulan) params.bulan = bulan;
+    return api(params).then(function (res) {
+      state.memuat = false;
+      terapkanData(res);
+      setStatusKoneksi('hidup', 'Terhubung ke Google Sheets · data ' + labelBulan(state.bulan) + ' · diperbarui ' + jamSekarang());
+      return true;
+    }).catch(function (err) {
+      state.memuat = false;
+      state.terhubung = false;
+      setStatusKoneksi('mati', 'Gagal terhubung: ' + err.message);
+      toast('Gagal memuat data: ' + err.message);
+      return false;
+    });
+  }
+
+  function muatRiwayat() {
+    if (!state.admin || !state.pinSesi || !API_URL) return;
+    api({ action: 'getActivity', pin: state.pinSesi, limit: 50 }).then(function (res) {
+      state.riwayat = (res.riwayat || []).map(function (r) {
+        return { waktu: String(r.waktu || ''), teks: String(r.aksi || '') + (r.detail ? ' — ' + String(r.detail) : '') };
+      });
+      renderRiwayat();
+    }).catch(function () { /* riwayat gagal dimuat: daftar lama dibiarkan */ });
+  }
+
+  /* Aksi tulis: kirim PIN sesi ke server, terapkan data terbaru dari jawaban. */
+  function aksiTulis(params, pesanSukses) {
+    if (!state.admin || !state.pinSesi) { toast('Masuk Admin dulu untuk mengubah data.'); return Promise.resolve(false); }
+    if (state.memuat) return Promise.resolve(false);
+    state.memuat = true;
+    setStatusKoneksi('memuat', 'Menyimpan ke Google Sheets…');
+    params.pin = state.pinSesi;
+    return api(params).then(function (res) {
+      state.memuat = false;
+      if (res.pelanggan) terapkanData(res);
+      setStatusKoneksi('hidup', 'Terhubung ke Google Sheets · data ' + labelBulan(state.bulan) + ' · diperbarui ' + jamSekarang());
+      if (pesanSukses) toast(pesanSukses);
+      muatRiwayat();
+      return true;
+    }).catch(function (err) {
+      state.memuat = false;
+      setStatusKoneksi('mati', 'Gagal menyimpan: ' + err.message);
+      toast('Gagal: ' + err.message);
+      if (/PIN salah/i.test(err.message)) {
+        toast('PIN sesi tidak berlaku lagi. Keluar lalu masuk Admin lagi.');
+      }
+      return false;
+    });
+  }
+
+  /* ---------- Render ---------- */
+  function hitung() {
+    var terkumpul = 0, lunas = 0;
+    state.pelanggan.forEach(function (p) {
+      if (p.lunas) { terkumpul += Number(p.tarif) || 0; lunas++; }
+    });
+    return { terkumpul: terkumpul, lunas: lunas, belum: state.pelanggan.length - lunas, total: state.pelanggan.length };
+  }
+
+  function renderRingkasan() {
+    var h = hitung();
+    el('stat-terkumpul').textContent = rp(h.terkumpul);
+    el('stat-terkumpul-sub').textContent = 'dari ' + h.lunas + ' pelanggan lunas';
+    el('stat-bersih').textContent = rp(h.terkumpul - state.biayaAdmin);
+    var persen = state.target > 0 ? Math.min(100, Math.round(h.terkumpul / state.target * 100)) : 0;
+    el('stat-persen').textContent = persen + '%';
+    el('progres-isi').style.width = persen + '%';
+    el('progres-bungkus').setAttribute('aria-valuenow', String(persen));
+    var sisa = state.target - h.terkumpul;
+    el('stat-sisa').textContent = h.total === 0
+      ? 'Belum ada pembayaran masuk.'
+      : (sisa > 0 ? 'Kurang ' + rp(sisa) + ' lagi untuk mencapai target ' + rp(state.target) + '.' : 'Target ' + rp(state.target) + ' sudah tercapai. Kerja bagus!');
+    el('ket-daftar').textContent = h.total + ' pelanggan · ' + h.lunas + ' lunas · ' + h.belum + ' belum bayar — ' + labelBulan(state.bulan)
+      + (state.terhubung ? '' : ' · pratinjau data awal (belum terhubung)');
+    el('pub-terkumpul').textContent = rp(h.terkumpul);
+    el('pub-lunas').textContent = h.lunas + ' orang';
+    el('pub-belum').textContent = h.belum + ' orang';
+    el('label-bulan-publik').textContent = labelBulan(state.bulan);
+    el('hitung-semua').textContent = h.total;
+    el('hitung-lunas').textContent = h.lunas;
+    el('hitung-belum').textContent = h.belum;
+    var lencana = el('lencana-kunci');
+    lencana.textContent = state.terkunci ? '🔒 Bulan Terkunci' : '● Bulan Terbuka';
+    lencana.className = 'lencana hanya-admin ' + (state.terkunci ? 'lencana-terkunci' : 'lencana-terbuka');
+    el('btn-kunci').textContent = state.terkunci ? 'Buka Kunci Bulan' : 'Kunci Bulan Ini';
+  }
+
+  function renderDaftar() {
+    var cari = state.cari.trim().toLowerCase();
+    var tampil = state.pelanggan.filter(function (p) {
+      if (state.saring === 'lunas' && !p.lunas) return false;
+      if (state.saring === 'belum' && p.lunas) return false;
+      if (cari && p.nama.toLowerCase().indexOf(cari) === -1) return false;
+      return true;
+    });
+    daftarEl.innerHTML = '';
+    kosongEl.style.display = state.pelanggan.length === 0 ? 'block' : 'none';
+    if (state.pelanggan.length > 0 && tampil.length === 0) {
+      var d = document.createElement('div');
+      d.className = 'kosong timbul-dalam';
+      d.textContent = 'Tidak ada pelanggan yang cocok dengan pencarian / saringan ini.';
+      daftarEl.appendChild(d);
+    }
+    tampil.forEach(function (p) {
+      var nomorUrut = p.no || (state.pelanggan.indexOf(p) + 1);
+      var item = document.createElement('article');
+      item.className = 'item timbul';
+
+      var atas = document.createElement('div');
+      atas.className = 'item-atas';
+      var noEl = document.createElement('div');
+      noEl.className = 'nomor-urut';
+      noEl.textContent = String(nomorUrut);
+      noEl.setAttribute('aria-label', 'Nomor urut ' + nomorUrut);
+      noEl.title = 'No. ' + nomorUrut;
+      var av = document.createElement('div');
+      av.className = 'avatar';
+      av.style.background = WARNA_AVATAR[(p.id - 1) % WARNA_AVATAR.length];
+      av.textContent = inisial(p.nama);
+      av.setAttribute('aria-hidden', 'true');
+      var info = document.createElement('div');
+      info.className = 'item-info';
+      var nama = document.createElement('div');
+      nama.className = 'item-nama';
+      nama.textContent = p.nama;
+      var meta = document.createElement('div');
+      meta.className = 'item-meta';
+      meta.textContent = 'Paket ' + p.paket + ' · ' + rp(p.tarif) + '/bulan' + (p.lunas && p.tanggalBayar ? ' · Lunas ' + p.tanggalBayar : '');
+      info.appendChild(nama); info.appendChild(meta);
+      var st = document.createElement('span');
+      st.className = 'status ' + (p.lunas ? 'status-lunas' : 'status-belum');
+      st.textContent = p.lunas ? 'LUNAS' : 'BELUM';
+      atas.appendChild(noEl); atas.appendChild(av); atas.appendChild(info); atas.appendChild(st);
+
+      var aksi = document.createElement('div');
+      aksi.className = 'item-aksi';
+      var bStatus = document.createElement('button');
+      bStatus.type = 'button';
+      bStatus.className = 'btn-timbul btn-kecil ' + (p.lunas ? 'btn-kuning' : 'btn-hijau');
+      bStatus.textContent = p.lunas ? 'Batalkan Lunas' : 'Tandai Lunas';
+      bStatus.disabled = state.terkunci || !state.terhubung;
+      bStatus.addEventListener('click', function () { toggleLunas(p.id, p.lunas, p.nama); });
+      var bUbah = document.createElement('button');
+      bUbah.type = 'button';
+      bUbah.className = 'btn-timbul btn-kecil';
+      bUbah.textContent = 'Ubah';
+      bUbah.disabled = state.terkunci || !state.terhubung;
+      bUbah.addEventListener('click', function () { mulaiUbah(p.id); });
+      var bHapus = document.createElement('button');
+      bHapus.type = 'button';
+      bHapus.className = 'btn-timbul btn-kecil btn-merah';
+      bHapus.textContent = 'Hapus';
+      bHapus.disabled = state.terkunci || !state.terhubung;
+      bHapus.addEventListener('click', function () {
+        konfirmasi('Hapus pelanggan?', '"' + p.nama + '" akan dihapus dari daftar tagihan. Riwayat pembayaran lamanya tetap tersimpan di Google Sheets.', function () {
+          aksiTulis({ action: 'deleteCustomer', id: p.id }, 'Pelanggan dihapus dari Google Sheets.');
+        });
+      });
+      aksi.appendChild(bStatus); aksi.appendChild(bUbah); aksi.appendChild(bHapus);
+
+      item.appendChild(atas);
+      if (state.admin) item.appendChild(aksi);
+      daftarEl.appendChild(item);
+    });
+  }
+
+  function renderPaket() {
+    var wadah = el('isi-paket');
+    if (state.pelanggan.length === 0) { wadah.innerHTML = '<p class="ket" style="margin:0;">Belum ada data.</p>'; return; }
+    var grup = {};
+    state.pelanggan.forEach(function (p) {
+      if (!grup[p.paket]) grup[p.paket] = { jumlah: 0, lunas: 0, uang: 0 };
+      grup[p.paket].jumlah++;
+      if (p.lunas) { grup[p.paket].lunas++; grup[p.paket].uang += Number(p.tarif) || 0; }
+    });
+    var tabel = document.createElement('table');
+    tabel.className = 'tabel-paket';
+    var thead = document.createElement('thead');
+    var trh = document.createElement('tr');
+    ['Paket', 'Pelanggan', 'Lunas', 'Terkumpul'].forEach(function (judul, i) {
+      var th = document.createElement('th');
+      if (i > 0) th.className = 'kanan';
+      th.textContent = judul;
+      trh.appendChild(th);
+    });
+    thead.appendChild(trh);
+    tabel.appendChild(thead);
+    var tbody = document.createElement('tbody');
+    Object.keys(grup).sort().forEach(function (k) {
+      var g = grup[k];
+      var tr = document.createElement('tr');
+      var tdNama = document.createElement('td');
+      var kuat = document.createElement('strong');
+      kuat.textContent = k;
+      tdNama.appendChild(kuat);
+      tr.appendChild(tdNama);
+      [String(g.jumlah), String(g.lunas), rp(g.uang)].forEach(function (v) {
+        var td = document.createElement('td');
+        td.className = 'kanan';
+        td.textContent = v;
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    tabel.appendChild(tbody);
+    wadah.innerHTML = '';
+    wadah.appendChild(tabel);
+  }
+
+  function renderRiwayat() {
+    var ul = el('daftar-riwayat');
+    ul.innerHTML = '';
+    if (state.riwayat.length === 0) {
+      var li = document.createElement('li');
+      li.className = 'timbul-dalam';
+      li.textContent = 'Belum ada aktivitas.';
+      ul.appendChild(li);
+      return;
+    }
+    state.riwayat.slice(0, 30).forEach(function (r) {
+      var li = document.createElement('li');
+      li.className = 'timbul-dalam';
+      var t = document.createElement('time');
+      t.textContent = r.waktu;
+      var s = document.createElement('span');
+      s.textContent = r.teks;
+      li.appendChild(t); li.appendChild(s);
+      ul.appendChild(li);
+    });
+  }
+
+  function renderSemua() { renderRingkasan(); renderDaftar(); renderPaket(); }
+
+  /* ---------- Aksi pelanggan ---------- */
+  function toggleLunas(id, lunasSekarang, nama) {
+    if (state.terkunci) { toast('Bulan terkunci. Buka kunci dulu untuk mengubah status.'); return; }
+    aksiTulis(
+      { action: 'setPaid', id: id, bulan: state.bulan, lunas: lunasSekarang ? 'false' : 'true' },
+      lunasSekarang ? ('Status ' + nama + ' kembali BELUM.') : (nama + ' ditandai LUNAS.')
+    );
+  }
+
+  function mulaiUbah(id) {
+    var p = null;
+    state.pelanggan.forEach(function (x) { if (x.id === id) p = x; });
+    if (!p) return;
+    el('f-id').value = String(p.id);
+    el('f-nama').value = p.nama;
+    el('f-paket').value = p.paket;
+    el('f-tarif').value = p.tarif;
+    el('judul-form').textContent = 'Ubah Pelanggan';
+    el('btn-simpan-form').textContent = 'Simpan Perubahan';
+    el('btn-batal-edit').style.display = '';
+    el('seksi-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    el('f-nama').focus();
+  }
+  function resetForm() {
+    el('f-id').value = '';
+    el('f-nama').value = '';
+    el('f-paket').value = 'Reguler';
+    el('f-tarif').value = '100000';
+    el('judul-form').textContent = 'Tambah Pelanggan';
+    el('btn-simpan-form').textContent = '+ Tambah Pelanggan';
+    el('btn-batal-edit').style.display = 'none';
+    el('form-error').classList.remove('tampil');
+  }
+
+  el('form-pelanggan').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    if (state.terkunci) { toast('Bulan terkunci. Buka kunci dulu untuk mengubah data.'); return; }
+    if (!state.terhubung) { toast('Belum terhubung ke Google Sheets.'); return; }
+    var nama = el('f-nama').value.trim();
+    var paket = el('f-paket').value;
+    var tarif = parseInt(el('f-tarif').value, 10);
+    var err = el('form-error');
+    if (!nama) { err.textContent = 'Nama pelanggan belum diisi.'; err.classList.add('tampil'); el('f-nama').focus(); return; }
+    if (isNaN(tarif) || tarif < 0) { err.textContent = 'Tarif tidak valid. Isi angka 0 atau lebih.'; err.classList.add('tampil'); el('f-tarif').focus(); return; }
+    err.classList.remove('tampil');
+    var idEdit = el('f-id').value;
+    var janji;
+    if (idEdit) {
+      janji = aksiTulis({ action: 'updateCustomer', id: parseInt(idEdit, 10), nama: nama, paket: paket, tarif: tarif }, 'Perubahan ' + nama + ' tersimpan di Google Sheets.');
+    } else {
+      janji = aksiTulis({ action: 'addCustomer', nama: nama, paket: paket, tarif: tarif }, nama + ' ditambahkan ke Google Sheets.');
+    }
+    janji.then(function (ok) { if (ok) resetForm(); });
+  });
+  el('btn-batal-edit').addEventListener('click', resetForm);
+  el('fab-tambah').addEventListener('click', function () {
+    resetForm();
+    el('seksi-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(function () { el('f-nama').focus(); }, 350);
+  });
+
+  /* Tarif bawaan mengikuti paket */
+  el('f-paket').addEventListener('change', function () {
+    if (el('f-id').value) return;
+    var bawaan = { 'Reguler': 100000, '10 Mbps': 100000, '20 Mbps': 150000, '30 Mbps': 200000, '50 Mbps': 300000 };
+    if (bawaan[this.value] !== undefined) el('f-tarif').value = bawaan[this.value];
+  });
+
+  /* ---------- Cari & saring ---------- */
+  el('input-cari').addEventListener('input', function () { state.cari = this.value; renderDaftar(); });
+  var chips = document.querySelectorAll('.chip');
+  chips.forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      chips.forEach(function (c) { c.classList.remove('aktif'); });
+      chip.classList.add('aktif');
+      state.saring = chip.getAttribute('data-saring');
+      renderDaftar();
+    });
+  });
+
+  /* ---------- Segarkan ---------- */
+  el('btn-segar').addEventListener('click', function () {
+    if (!API_URL) { toast('Isi URL API dulu di panel Sambungkan ke Google Sheets.'); el('seksi-setup').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    muatData(state.bulan).then(function (ok) { if (ok) toast('Data terbaru dimuat dari Google Sheets.'); });
+  });
+
+  /* ---------- Pengaturan uang & bulan ---------- */
+  el('input-target').addEventListener('change', function () {
+    var v = parseInt(this.value, 10);
+    var nilai = isNaN(v) || v < 0 ? 0 : v;
+    if (nilai === state.target) return;
+    aksiTulis({ action: 'setTarget', nilai: nilai }, 'Target pemasukan disimpan: ' + rp(nilai) + '.')
+      .then(function (ok) { if (!ok) el('input-target').value = state.target; });
+  });
+  el('input-admin').addEventListener('change', function () {
+    var v = parseInt(this.value, 10);
+    var nilai = isNaN(v) || v < 0 ? 0 : v;
+    if (nilai === state.biayaAdmin) return;
+    aksiTulis({ action: 'setAdminFee', nilai: nilai }, 'Biaya admin disimpan: ' + rp(nilai) + '.')
+      .then(function (ok) { if (!ok) el('input-admin').value = state.biayaAdmin; });
+  });
+  el('input-bulan').addEventListener('change', function () {
+    var bulanBaru = this.value;
+    if (!bulanBaru || bulanBaru === state.bulan) return;
+    aksiTulis({ action: 'setBulan', bulan: bulanBaru }, 'Bulan aktif dipindah ke ' + labelBulan(bulanBaru) + '.')
+      .then(function (ok) { if (!ok) el('input-bulan').value = state.bulan; });
+  });
+
+  /* ---------- Kunci & reset ---------- */
+  el('btn-kunci').addEventListener('click', function () {
+    var target = !state.terkunci;
+    aksiTulis({ action: 'lockMonth', terkunci: target ? 'true' : 'false' },
+      target ? 'Bulan dikunci — status bayar tidak bisa diubah.' : 'Kunci dibuka — data bisa diubah lagi.');
+  });
+  el('btn-reset').addEventListener('click', function () {
+    if (state.terkunci) { toast('Bulan terkunci. Buka kunci dulu untuk reset.'); return; }
+    if (state.pelanggan.length === 0) { toast('Belum ada pelanggan untuk di-reset.'); return; }
+    konfirmasi('Reset bulan ini?', 'Semua pelanggan pada ' + labelBulan(state.bulan) + ' akan kembali berstatus BELUM bayar di Google Sheets. Daftar nama dan tarif tidak ikut terhapus.', function () {
+      aksiTulis({ action: 'resetMonth', bulan: state.bulan }, 'Reset selesai. Semua status kembali BELUM.');
+    });
+  });
+
+  /* ---------- Rekap & cadangan (dari data live) ---------- */
+  function buatRekap() {
+    var h = hitung();
+    var garis = '================================';
+    var lines = [];
+    lines.push('REKAP PEMBAYARAN WIFI');
+    lines.push('Bulan: ' + labelBulan(state.bulan));
+    lines.push('Dicetak: ' + tanggalHariIni() + ' pukul ' + jamSekarang());
+    lines.push(garis);
+    lines.push('Target Pemasukan : ' + rp(state.target));
+    lines.push('Total Terkumpul  : ' + rp(h.terkumpul));
+    lines.push('Biaya Admin      : ' + rp(state.biayaAdmin));
+    lines.push('Setoran Bersih   : ' + rp(h.terkumpul - state.biayaAdmin));
+    lines.push('Pelanggan        : ' + h.total + ' (' + h.lunas + ' lunas, ' + h.belum + ' belum)');
+    lines.push(garis);
+    lines.push('DAFTAR PELANGGAN (bernomor urut):');
+    state.pelanggan.forEach(function (p) {
+      var no = p.no || (state.pelanggan.indexOf(p) + 1);
+      lines.push('  ' + no + '. ' + p.nama + ' — ' + p.paket + ' — ' + rp(p.tarif) + ' — ' + (p.lunas ? 'LUNAS' : 'BELUM'));
+    });
+    lines.push(garis);
+    lines.push('SUDAH LUNAS:');
+    var adaLunas = false;
+    state.pelanggan.forEach(function (p) { if (p.lunas) { lines.push('  ✓ ' + (p.no || '') + '. ' + p.nama + ' — ' + p.paket + ' — ' + rp(p.tarif)); adaLunas = true; } });
+    if (!adaLunas) lines.push('  (belum ada)');
+    lines.push('BELUM BAYAR:');
+    var adaBelum = false;
+    state.pelanggan.forEach(function (p) { if (!p.lunas) { lines.push('  • ' + (p.no || '') + '. ' + p.nama + ' — ' + p.paket + ' — ' + rp(p.tarif)); adaBelum = true; } });
+    if (!adaBelum) lines.push('  (semua sudah lunas)');
+    lines.push(garis);
+    return lines.join('\n');
+  }
+  function unduh(namaFile, isi, tipe) {
+    var blob = new Blob([isi], { type: tipe || 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = namaFile;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 800);
+  }
+  el('btn-rekap').addEventListener('click', function () {
+    unduh('rekap-wifi-' + state.bulan + '.txt', buatRekap());
+    toast('Rekap berhasil diunduh.');
+  });
+  el('btn-salin').addEventListener('click', function () {
+    var teks = buatRekap();
+    function selesai() { toast('Rekap tersalin — tinggal tempel ke WhatsApp.'); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(teks).then(selesai, function () { salinCadangan(teks); selesai(); });
+    } else { salinCadangan(teks); selesai(); }
+  });
+  function salinCadangan(teks) {
+    var ta = document.createElement('textarea');
+    ta.value = teks; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+  el('btn-backup').addEventListener('click', function () {
+    var data = { bulan: state.bulan, target: state.target, biayaAdmin: state.biayaAdmin, terkunci: state.terkunci, diekspor: tanggalHariIni() + ' ' + jamSekarang(), pelanggan: state.pelanggan };
+    unduh('cadangan-wifi-' + state.bulan + '.json', JSON.stringify(data, null, 2), 'application/json');
+    toast('Cadangan dari data live diunduh.');
+  });
+
+  /* ---------- Impor cadangan (aksi tulis ke API: tambah/ubah pelanggan di server) ---------- */
+  var inputImpor = el('input-impor');
+  el('btn-impor').addEventListener('click', function () {
+    if (!state.terhubung) { toast('Belum terhubung ke Google Sheets — impor tidak bisa diterapkan ke server.'); return; }
+    if (!state.admin || !state.pinSesi) { toast('Masuk Admin dulu untuk mengimpor.'); return; }
+    if (state.memuat) { toast('Tunggu proses sebelumnya selesai dulu.'); return; }
+    inputImpor.click();
+  });
+  inputImpor.addEventListener('change', function () {
+    var berkas = inputImpor.files && inputImpor.files[0];
+    inputImpor.value = '';
+    if (!berkas) return;
+    var errEl = el('impor-error');
+    var statusEl = el('impor-status');
+    errEl.classList.remove('tampil'); errEl.textContent = '';
+    statusEl.classList.remove('tampil'); statusEl.textContent = '';
+    var pembaca = new FileReader();
+    pembaca.onerror = function () {
+      errEl.textContent = 'File cadangan tidak bisa dibaca. Coba pilih file lagi.';
+      errEl.classList.add('tampil');
+    };
+    pembaca.onload = function () {
+      var data;
+      try { data = JSON.parse(String(pembaca.result || '')); }
+      catch (e) {
+        errEl.textContent = 'File ini bukan cadangan JSON yang valid.';
+        errEl.classList.add('tampil');
+        return;
+      }
+      var daftarImpor = null;
+      if (Array.isArray(data)) daftarImpor = data;
+      else if (data && Array.isArray(data.pelanggan)) daftarImpor = data.pelanggan;
+      if (!daftarImpor) {
+        errEl.textContent = 'Isi file tidak dikenal: tidak ada daftar pelanggan di dalamnya. Pakai file hasil "Unduh Cadangan (JSON)".';
+        errEl.classList.add('tampil');
+        return;
+      }
+      daftarImpor = daftarImpor.filter(function (x) { return x && String(x.nama || '').trim(); });
+      if (daftarImpor.length === 0) {
+        errEl.textContent = 'Tidak ada pelanggan bernama di file cadangan ini.';
+        errEl.classList.add('tampil');
+        return;
+      }
+      var bulanCadangan = (data && !Array.isArray(data) && typeof data.bulan === 'string') ? data.bulan : '';
+      var sinkronStatus = !bulanCadangan || bulanCadangan === state.bulan;
+      konfirmasi('Impor cadangan ke Google Sheets?',
+        daftarImpor.length + ' pelanggan dari file "' + berkas.name + '" akan diterapkan ke server satu per satu: pelanggan yang sudah ada (id / nama sama) diperbarui nama, paket, dan tarifnya, yang belum ada ditambahkan'
+        + (sinkronStatus ? ', dan status lunasnya disamakan untuk bulan ' + labelBulan(state.bulan) : '')
+        + '. Pelanggan yang tidak ada di file cadangan tidak dihapus.',
+        function () { jalankanImpor(daftarImpor, sinkronStatus); });
+    };
+    pembaca.readAsText(berkas);
+  });
+
+  function cariUntukImpor(entry) {
+    var ketemu = null;
+    var idCari = Number(entry.id);
+    if (idCari) {
+      state.pelanggan.forEach(function (p) { if (p.id === idCari) ketemu = p; });
+    }
+    if (!ketemu) {
+      var namaCari = String(entry.nama || '').trim().toLowerCase();
+      state.pelanggan.forEach(function (p) { if (p.nama.trim().toLowerCase() === namaCari) ketemu = p; });
+    }
+    return ketemu;
+  }
+
+  function imporSatu(entry, konteks, sinkronStatus) {
+    var nama = String(entry.nama || '').trim();
+    var paket = String(entry.paket || 'Reguler').trim() || 'Reguler';
+    var tarif = Number(entry.tarif);
+    if (isNaN(tarif) || tarif < 0) tarif = 0;
+    var ada = cariUntukImpor(entry);
+    var janjiId;
+    if (ada) {
+      if (ada.nama === nama && ada.paket === paket && Number(ada.tarif) === tarif) {
+        konteks.dilewati++;
+        janjiId = Promise.resolve(ada.id);
+      } else {
+        janjiId = api({ action: 'updateCustomer', pin: state.pinSesi, id: ada.id, nama: nama, paket: paket, tarif: tarif }).then(function (res) {
+          if (res.pelanggan) terapkanData(res);
+          konteks.diubah++;
+          return ada.id;
+        });
+      }
+    } else {
+      janjiId = api({ action: 'addCustomer', pin: state.pinSesi, nama: nama, paket: paket, tarif: tarif }).then(function (res) {
+        if (res.pelanggan) terapkanData(res);
+        konteks.ditambah++;
+        var baru = null;
+        state.pelanggan.forEach(function (p) { if (p.nama.trim().toLowerCase() === nama.toLowerCase()) baru = p; });
+        return baru ? baru.id : null;
+      });
+    }
+    return janjiId.then(function (id) {
+      if (!id || !sinkronStatus || typeof entry.lunas !== 'boolean') return;
+      var kini = null;
+      state.pelanggan.forEach(function (p) { if (p.id === id) kini = p; });
+      if (!kini || kini.lunas === entry.lunas) return;
+      if (state.terkunci) {
+        konteks.gagal++;
+        konteks.pesanGagal.push(nama + ': status lunas tidak diterapkan karena bulan terkunci');
+        return;
+      }
+      return api({ action: 'setPaid', pin: state.pinSesi, id: id, bulan: state.bulan, lunas: entry.lunas ? 'true' : 'false' }).then(function (res) {
+        if (res.pelanggan) terapkanData(res);
+        konteks.statusDiubah++;
+      });
+    }).catch(function (err) {
+      konteks.gagal++;
+      konteks.pesanGagal.push(nama + ': ' + err.message);
+    });
+  }
+
+  function jalankanImpor(daftarImpor, sinkronStatus) {
+    if (!state.admin || !state.pinSesi) { toast('Masuk Admin dulu untuk mengimpor.'); return; }
+    if (!state.terhubung) { toast('Belum terhubung ke Google Sheets.'); return; }
+    if (state.memuat) { toast('Tunggu proses sebelumnya selesai dulu.'); return; }
+    var statusEl = el('impor-status');
+    var errEl = el('impor-error');
+    var btnImpor = el('btn-impor');
+    var konteks = { ditambah: 0, diubah: 0, dilewati: 0, statusDiubah: 0, gagal: 0, pesanGagal: [], selesai: 0 };
+    state.memuat = true;
+    btnImpor.disabled = true;
+    errEl.classList.remove('tampil'); errEl.textContent = '';
+    statusEl.classList.add('tampil');
+    setStatusKoneksi('memuat', 'Mengimpor cadangan ke Google Sheets…');
+    function kabar() {
+      statusEl.textContent = 'Mengimpor ke Google Sheets… ' + konteks.selesai + ' dari ' + daftarImpor.length + ' pelanggan diproses.';
+    }
+    kabar();
+    var rantai = Promise.resolve();
+    daftarImpor.forEach(function (entry) {
+      rantai = rantai.then(function () { return imporSatu(entry, konteks, sinkronStatus); }).then(function () {
+        konteks.selesai++;
+        kabar();
+      });
+    });
+    rantai.then(function () {
+      state.memuat = false;
+      btnImpor.disabled = false;
+      var ringkas = 'Impor selesai: ' + konteks.ditambah + ' ditambahkan, ' + konteks.diubah + ' diperbarui, ' + konteks.dilewati + ' sudah sama'
+        + (konteks.statusDiubah ? ', ' + konteks.statusDiubah + ' status lunas disamakan' : '')
+        + (konteks.gagal ? ', ' + konteks.gagal + ' gagal' : '') + ' — semua diterapkan lewat server Google Sheets.';
+      statusEl.textContent = ringkas;
+      if (konteks.gagal) {
+        errEl.textContent = 'Yang gagal: ' + konteks.pesanGagal.slice(0, 5).join(' · ')
+          + (konteks.pesanGagal.length > 5 ? ' · dan ' + (konteks.pesanGagal.length - 5) + ' lainnya' : '');
+        errEl.classList.add('tampil');
+      }
+      toast(ringkas);
+      muatData(state.bulan);
+      muatRiwayat();
+    });
+  }
+
+  /* ---------- Modal konfirmasi ---------- */
+  var aksiModal = null;
+  function konfirmasi(judul, teks, aksi) {
+    el('modal-judul').textContent = judul;
+    el('modal-teks').textContent = teks;
+    aksiModal = aksi;
+    el('modal-latar').classList.add('tampil');
+  }
+  function tutupModal() { el('modal-latar').classList.remove('tampil'); aksiModal = null; }
+  el('modal-batal').addEventListener('click', tutupModal);
+  el('modal-latar').addEventListener('click', function (ev) { if (ev.target === this) tutupModal(); });
+  el('modal-ya').addEventListener('click', function () {
+    var a = aksiModal; tutupModal();
+    if (a) a();
+  });
+
+  /* ---------- Sambungkan / ganti URL API ---------- */
+  function urlValid(u) {
+    return /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(u) || /^https:\/\/script\.googleusercontent\.com\/.+/.test(u);
+  }
+  function pakaiUrlBaru(u, errEl) {
+    u = (u || '').trim();
+    errEl.classList.remove('tampil');
+    if (!u) { errEl.textContent = 'URL API belum diisi.'; errEl.classList.add('tampil'); return; }
+    if (u.indexOf('https://') !== 0 || u.indexOf('/exec') === -1) {
+      errEl.textContent = 'URL sepertinya belum benar. Salin URL Web app dari Apps Script yang berakhiran /exec.';
+      errEl.classList.add('tampil');
+      return;
+    }
+    if (!urlValid(u)) {
+      /* Tetap diterima bila pola umumnya benar (domain script.google.com), hanya beri tahu lewat toast. */
+      if (u.indexOf('script.google') === -1) {
+        errEl.textContent = 'URL ini bukan URL Apps Script (script.google.com). Periksa lagi hasil deploy-nya.';
+        errEl.classList.add('tampil');
+        return;
+      }
+    }
+    API_URL = u;
+    simpanAman(KUNCI_URL, u);
+    renderKoneksi();
+    toast('URL API disimpan. Menghubungkan…');
+    muatData().then(function (ok) {
+      if (ok) {
+        toast('Terhubung! Data live dari Google Sheets sudah tampil.');
+        if (state.admin) muatRiwayat();
+      }
+    });
+  }
+  el('form-setup').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    pakaiUrlBaru(el('input-api-url').value, el('setup-error'));
+  });
+  el('form-ganti-url').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    pakaiUrlBaru(el('input-api-url-admin').value, el('url-error'));
+    el('input-api-url-admin').value = '';
+  });
+  el('btn-putus').addEventListener('click', function () {
+    konfirmasi('Putuskan koneksi?', 'URL API akan dihapus dari perangkat ini dan aplikasi kembali menampilkan pratinjau data awal. Data di Google Sheets tidak ikut terhapus.', function () {
+      API_URL = '';
+      hapusAman(KUNCI_URL);
+      state.terhubung = false;
+      state.pelanggan = dataPratinjau();
+      state.bulan = '2026-11';
+      state.target = 1500000;
+      state.biayaAdmin = 100000;
+      state.terkunci = false;
+      renderKoneksi();
+      renderSemua();
+      toast('Koneksi diputus di perangkat ini.');
+    });
+  });
+
+  /* ---------- Mode Admin (tombol gembok + PIN via server) ---------- */
+  function bukaModalPin() {
+    el('input-pin-masuk').value = '';
+    el('pin-masuk-error').classList.remove('tampil');
+    el('pin-masuk-error').textContent = '';
+    el('modal-pin-latar').classList.add('tampil');
+    setTimeout(function () { el('input-pin-masuk').focus(); }, 80);
+  }
+  function tutupModalPin() { el('modal-pin-latar').classList.remove('tampil'); }
+  function masukAdmin() {
+    state.admin = true;
+    document.body.classList.add('mode-admin');
+    el('teks-gembok').textContent = 'Keluar';
+    el('btn-gembok').classList.add('aktif-admin');
+    el('btn-gembok').setAttribute('aria-label', 'Keluar dari Admin');
+    renderKoneksi();
+    renderSemua();
+    muatRiwayat();
+    toast('Selamat datang, Admin. Semua menu pengelolaan terbuka.');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function keluarAdmin() {
+    state.admin = false;
+    state.pinSesi = '';
+    document.body.classList.remove('mode-admin');
+    el('teks-gembok').textContent = 'Admin';
+    el('btn-gembok').classList.remove('aktif-admin');
+    el('btn-gembok').setAttribute('aria-label', 'Masuk ke Admin');
+    resetForm();
+    var fp = el('form-ganti-pin'); if (fp) fp.reset();
+    var pe = el('pin-error'); if (pe) pe.classList.remove('tampil');
+    renderSemua();
+    toast('Kembali ke tampilan pelanggan.');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  el('btn-gembok').addEventListener('click', function () {
+    if (state.admin) { keluarAdmin(); return; }
+    if (!API_URL) {
+      toast('Sambungkan URL API dulu — PIN admin dicek di server Apps Script.');
+      el('seksi-setup').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(function () { el('input-api-url').focus(); }, 350);
+      return;
+    }
+    bukaModalPin();
+  });
+  el('modal-pin-batal').addEventListener('click', tutupModalPin);
+  el('modal-pin-latar').addEventListener('click', function (ev) { if (ev.target === this) tutupModalPin(); });
+  el('form-pin-masuk').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var pin = (el('input-pin-masuk').value || '').trim();
+    var err = el('pin-masuk-error');
+    var btn = el('btn-pin-masuk');
+    err.classList.remove('tampil');
+    if (!/^\d{4,6}$/.test(pin)) {
+      err.textContent = 'PIN harus berupa angka (4 angka).';
+      err.classList.add('tampil');
+      el('input-pin-masuk').focus();
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = 'Memeriksa…';
+    api({ action: 'verifyPin', pin: pin }).then(function (res) {
+      btn.disabled = false;
+      btn.textContent = 'Masuk Admin';
+      if (res.valid === true) {
+        state.pinSesi = pin;   // hanya di memori sesi ini, tidak disimpan ke mana pun
+        el('input-pin-masuk').value = '';
+        tutupModalPin();
+        masukAdmin();
+      } else {
+        err.textContent = 'PIN salah. Coba lagi.';
+        err.classList.add('tampil');
+        el('input-pin-masuk').value = '';
+        el('input-pin-masuk').focus();
+      }
+    }).catch(function (e) {
+      btn.disabled = false;
+      btn.textContent = 'Masuk Admin';
+      err.textContent = 'Tidak bisa memeriksa PIN: ' + e.message;
+      err.classList.add('tampil');
+    });
+  });
+
+  /* ---------- Ganti PIN (di server) ---------- */
+  el('form-ganti-pin').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var lama = (el('pin-lama').value || '').trim();
+    var baru = (el('pin-baru').value || '').trim();
+    var baru2 = (el('pin-baru2').value || '').trim();
+    var err = el('pin-error');
+    function gagal(pesan) { err.textContent = pesan; err.classList.add('tampil'); }
+    err.classList.remove('tampil');
+    if (!/^\d{4}$/.test(baru)) { gagal('PIN baru harus tepat 4 angka.'); el('pin-baru').focus(); return; }
+    if (baru !== baru2) { gagal('Ulangi PIN baru tidak sama. Ketik PIN baru yang sama di kedua kolom.'); el('pin-baru2').focus(); return; }
+    if (baru === lama) { gagal('PIN baru sama dengan PIN lama. Pilih PIN lain.'); el('pin-baru').focus(); return; }
+    api({ action: 'changePin', pin: lama, pinBaru: baru }).then(function (res) {
+      state.pinSesi = baru;  // sesi ini lanjut dengan PIN baru (tetap hanya di memori)
+      el('form-ganti-pin').reset();
+      toast((res.pesan || 'PIN berhasil diganti.') + ' PIN baru berlaku di semua perangkat.');
+      muatRiwayat();
+    }).catch(function (e) {
+      gagal(e.message);
+    });
+  });
+
+  /* ---------- Muat awal ---------- */
+  renderKoneksi();
+  renderSemua();
+  renderRiwayat();
+  if (API_URL) muatData();
+})();
+</script>
+</body>
+</html>
